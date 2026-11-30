@@ -125,11 +125,11 @@ public class VocabularyToolCallParserTest {
     }
     @Test
     void testParserWithFixtures() {
-        var args = VocabularyToolCallParser.parse(fixture);
-        assertEquals(Optional.of(new VocabularyLookupArguments("afraid of", "English")), args);
+        var toolRequest = VocabularyToolCallParser.parse(fixture);
+        assertEquals(new VocabularyLookupArguments("afraid of", "English"), toolRequest.get().arguments());
 
-        var argsFromFailingFixture = VocabularyToolCallParser.parse(freeTextFixture);
-        assertEquals(Optional.of(new VocabularyLookupArguments("afraid of", "English")), argsFromFailingFixture);
+        var toolRequestFromFailingFixture = VocabularyToolCallParser.parse(freeTextFixture);
+        assertEquals(new VocabularyLookupArguments("afraid of", "English"), toolRequestFromFailingFixture.get().arguments());
     }
 
     @Test
@@ -246,9 +246,10 @@ public class VocabularyToolCallParserTest {
         InMemoryVocabularyLookupTool tool = new InMemoryVocabularyLookupTool();
         tool.addEntry(new VocabularyLookupArguments("afraid of", "English"), new VocabularyEntry("afraid of", "English", "phrase", "Feeling fear or anxiety about something."));
 
-        var args = VocabularyToolCallParser.parse(fixture);
-        assertTrue(args.isPresent());
-        var entry = tool.lookup(args.get());
+        var toolRequest = VocabularyToolCallParser.parse(fixture);
+        assertTrue(toolRequest.isPresent());
+        assertNotNull(toolRequest.get().arguments());
+        var entry = tool.lookup(toolRequest.get().arguments());
         assertEquals("afraid of", entry.term());
         assertEquals("English", entry.language());
     }
@@ -258,9 +259,10 @@ public class VocabularyToolCallParserTest {
         InMemoryVocabularyLookupTool tool = new InMemoryVocabularyLookupTool();
         tool.addEntry(new VocabularyLookupArguments("bank", "English"), new VocabularyEntry("bank", "English", "noun", "Land beside a river."));
 
-        var args = VocabularyToolCallParser.parse(bankFixture);
-        assertTrue(args.isPresent());
-        var entry = tool.lookup(args.get());
+        var toolRequest = VocabularyToolCallParser.parse(bankFixture);
+        assertTrue(toolRequest.isPresent());
+        assertNotNull(toolRequest.get().arguments());
+        var entry = tool.lookup(toolRequest.get().arguments());
         assertEquals("bank", entry.term());
         assertEquals("English", entry.language());
         assertEquals("noun", entry.partOfSpeech());
@@ -278,13 +280,16 @@ public class VocabularyToolCallParserTest {
         var content = mapper.readTree(bankFixture)
                 .get("candidates").get(0)
                 .get("content");
-        var result = lookup.lookup(VocabularyToolCallParser.parse(bankFixture).orElseThrow());
+        var toolRequest = VocabularyToolCallParser.parse(bankFixture).orElseThrow();
+        assertNotNull(toolRequest.arguments());
+        var args = toolRequest.arguments();
+        var result = lookup.lookup(args);
 
         String prompt = "Create an exercise for bank using its river meaning.";
 
         var payload = GeminiToolResponsePayloadBuilder.buildPayload(
                 prompt,
-                content,
+                toolRequest.modelContent(),
                 result
         );
         var sent = mapper.readTree(mapper.writeValueAsString(payload)).path("contents");
@@ -336,9 +341,12 @@ public class VocabularyToolCallParserTest {
         tool.addEntry(new VocabularyLookupArguments("bank", "English"), new VocabularyEntry("bank", "English", "noun", "Land beside a river."));
 
 
-        var args = VocabularyToolCallParser.parse(frenchBankFixture);
-        assertTrue(args.isPresent());
-        assertThrows(NoSuchElementException.class, () -> tool.lookup(args.get()));
+        var toolRequest = VocabularyToolCallParser.parse(frenchBankFixture);
+        assertTrue(toolRequest.isPresent());
+        var args = toolRequest.get().arguments();
+
+        assertNotNull(args);
+        assertThrows(NoSuchElementException.class, () -> tool.lookup(args));
     }
 
 

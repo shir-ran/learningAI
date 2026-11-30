@@ -8,12 +8,13 @@ import java.util.List;
 import java.util.Optional;
 
 public class VocabularyToolCallParser {
-    public static Optional<VocabularyLookupArguments> parse(String json) {
+    public static Optional<VocabularyToolRequest> parse(String json) {
         var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
         try {
-            var parts = objectMapper.readTree(json)
+            var content = objectMapper.readTree(json)
                     .get("candidates").get(0)
-                    .get("content").get("parts");
+                    .get("content");
+            var parts = content.get("parts");
 
             for (JsonNode part : parts) {
                 if (part.has("functionCall")) {
@@ -52,7 +53,7 @@ public class VocabularyToolCallParser {
                         throw new IllegalArgumentException("Invalid arguments: " + validationErrors);
                     }
 
-                    return Optional.of(args);
+                    return Optional.of(new VocabularyToolRequest(args, content));
                 }
             }
             return Optional.empty();
