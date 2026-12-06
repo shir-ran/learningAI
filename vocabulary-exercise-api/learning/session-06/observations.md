@@ -30,11 +30,10 @@ the agent currently estimates tokens as serialized JSON characters ÷ 4
 ## Tracing and approval
 
 ### Which events does the trace record?
-I want to record how many model requests, how many lookups, how many successfull exercises created, how many requests failed.
-prompts and learner data are omitted.
+The console trace prints `MODEL_REQUEST_SENT`, `TOOL_EXECUTED`, `EXERCISE_ACCEPTED`, and `RUN_FAILED` events with a short status message.
 
 ### Which information should the trace omit?
-user data
+Prompts, learner data, and API keys.
 
 ### What future tool action would require explicit human approval?
 any saving of user private data - or comparing user data to other users.
