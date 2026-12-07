@@ -31,21 +31,19 @@ live model calls so the learning process remains inexpensive.
 | [4B](vocabulary-exercise-api/learning/session-04b/README.md) | Parse and validate a tool request | Parsed proposed lookups, handled text-only replies, and tested argument validation offline. | Complete |
 | [4C](vocabulary-exercise-api/learning/session-04c/README.md) | Execute a read-only vocabulary lookup | Executed validated lookups and built the three-turn payload that returns a tool result to Gemini. | Complete |
 | [5](vocabulary-exercise-api/learning/session-05/README.md) | Build one bounded tool loop | Orchestrated a validated lookup and final exercise with a two-request, one-tool limit. | Complete |
-| [6](vocabulary-exercise-api/learning/session-06/README.md) | Add production controls to an agent | Add explicit step and time limits, a run budget, trace events, and a human approval boundary. | Current |
+| [6](vocabulary-exercise-api/learning/session-06/README.md) | Add production controls to an agent | Added explicit step and time limits, a run budget, console trace events, and a human approval boundary. | Complete |
+| [7](vocabulary-exercise-api/learning/session-07/README.md) | Plan a feature with PDLC and SDLC | Define the learner problem and success measure, then map a missing-entry improvement through the software lifecycle. | Current |
 
 ## Current session
 
-Open [Session 6 — Add production controls to an agent](vocabulary-exercise-api/learning/session-06/README.md).
+Open [Session 7 — Plan a feature with PDLC and SDLC](vocabulary-exercise-api/learning/session-07/README.md).
 
 ## Upcoming path
 
-1. Add production controls: step limits, timeouts, budgets, tracing, and
-   approval boundaries.
-2. Learn the product and software development life cycles, then apply
-   spec-driven development and AI-DLC to a small lab feature.
-3. Compare Kiro and Claude Code on the same spec. Practice steering, skills,
+1. Apply spec-driven development and AI-DLC to the missing-entry feature.
+2. Compare Kiro and Claude Code on the same spec. Practice steering, skills,
    and hooks.
-4. Explore MCP. Optionally compare multi-agent designs and retrieval-augmented
+3. Explore MCP. Optionally compare multi-agent designs and retrieval-augmented
    generation.
 
 ## Planned sessions on AI-assisted software delivery
@@ -56,7 +54,7 @@ limit from Session 5.
 
 | Session | Concepts | Hands-on outcome |
 |---|---|---|
-| Product and software life cycles | **PDLC** (Product Development Life Cycle) and **SDLC** (Software Development Life Cycle) | Use PDLC to define the learner's problem, choose a success measure, and plan how to gather feedback. Use SDLC to map the same feature through requirements, design, implementation, testing, release, and maintenance. |
+| [7](vocabulary-exercise-api/learning/session-07/README.md) | **PDLC** (Product Development Life Cycle) and **SDLC** (Software Development Life Cycle) | Use PDLC to define the learner's problem, choose a success measure, and plan how to gather feedback. Use SDLC to map the same feature through requirements, design, implementation, testing, release, and maintenance. |
 | From requirements to tests | **SDD** (Spec-Driven Development) | Write a short feature spec with acceptance criteria for a successful lookup, a missing entry, and a repeated tool request. Turn those criteria into design decisions, implementation tasks, and JUnit tests. See [Kiro Specs](https://kiro.dev/docs/specs/). |
 | AI-assisted delivery | **AI-DLC** (AI-Driven Development Life Cycle) | Walk the feature through AWS's inception, construction, and operations phases. Review AI-drafted requirements, verify the implementation with tests, and write down what to monitor after release. See [AWS AI-DLC](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/). |
 | Coding with project context | **Kiro**, **Claude Code**, and **Steering** | Give both tools the same spec and compare their plans and test proposals. Write Kiro steering and Claude Code project instructions that capture two lab conventions, such as keeping tests offline and preserving the one-lookup limit. See [Kiro Steering](https://kiro.dev/docs/steering/) and the [Claude Code overview](https://code.claude.com/docs/en/overview). |
