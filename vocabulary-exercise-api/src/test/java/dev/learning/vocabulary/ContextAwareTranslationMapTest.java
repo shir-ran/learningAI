@@ -47,7 +47,7 @@ class ContextAwareTranslationMapTest {
     }
 
     @Test
-    void translationPersistenceRunsEverySixHoursAndNotOnInsert() throws Exception {
+    void translationPersistenceRunsEverySixHoursAndNotOnInsert() {
         Path file = temporaryDirectory.resolve("translations.json");
         var scheduler = new FakeScheduler();
         var map = new ContextAwareTranslationMap(file, scheduler);
