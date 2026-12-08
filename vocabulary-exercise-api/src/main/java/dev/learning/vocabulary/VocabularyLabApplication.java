@@ -4,7 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.net.URI;
+import java.nio.file.Path;
 import javax.net.ssl.HttpsURLConnection;
+import java.time.Duration;
+import java.util.List;
 
 public final class VocabularyLabApplication {
     private VocabularyLabApplication() {}
@@ -19,40 +22,50 @@ public final class VocabularyLabApplication {
         }
         verifyGoogleConnectivity();
 
-        String targetWord = args.length == 0 ? "achieve" : args[0];
         String model = System.getenv().getOrDefault("GEMINI_MODEL", "gemini-3.1-flash-lite");
 
         ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode exerciseSchema = ExerciseSchemaLoader.load(objectMapper);
-        LanguageModelGateway gateway =
-                new GeminiRestLanguageModelGateway(apiKey, model, exerciseSchema);
+        ToolCallingModelGateway gateway =
+                new GeminiRestToolCallingModelGateway(apiKey, model);
         System.out.println("Gemini backend = Gemini Developer API (direct REST)");
         System.out.println("Gemini model = " + model);
-        VocabularyExerciseService service = new VocabularyExerciseService(gateway, new ExercisePromptBuilder());
+        String exerciseTitle = args.length == 0 ? "Travel around a city" : String.join(" ", args);
+        var request = new ExerciseRequest(
+                "Hebrew",
+                "English",
+                exerciseTitle,
+                List.of("street", "station", "ticket"),
+                true,
+                8,
+                "B1",
+                GameType.VOCABULARY_QUIZ);
+        AgentRunPolicy policy = new AgentRunPolicy(2, 1, Duration.ofSeconds(30), 4_000);
+        ContextAwareTranslationMap vocabulary = new ContextAwareTranslationMap(
+                Path.of("data", "vocabulary-translations.json"));
+        VocabularyGameCreator creator = new VocabularyGameCreator(
+                gateway, vocabulary, policy, System::nanoTime);
 
-        System.out.printf("Sending a request for the word '%s'...%n", targetWord);
+        System.out.printf("Creating a %s game about '%s'...%n",
+                request.gameType().jsonName(), request.exerciseTitle());
         long startedAt = System.nanoTime();
 
-        Exercise exercise;
+        JsonNode game;
         try {
-            exercise = service.generateExercise(
-                    "Hebrew",
-                    "English",
-                    "B1",
-                    targetWord);
-        } catch (RuntimeException exception) {
+            game = creator.create(request);
+        } catch (VocabularyGameCreationException exception) {
             long elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
-            System.err.printf(
-                    "Gemini request failed after %d ms: %s: %s%n",
-                    elapsedMillis,
-                    exception.getClass().getSimpleName(),
-                    exception.getMessage());
-            throw exception;
+            System.err.printf("Game creation failed after %d ms: %s%n",
+                    elapsedMillis, exception.getMessage());
+            return;
         }
 
         long elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
         System.out.printf("Gemini responded in %d ms.%n%n", elapsedMillis);
-        System.out.println(exercise);
+        try {
+            System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(game));
+        } catch (Exception exception) {
+            throw new IllegalStateException("Could not print the created game JSON.", exception);
+        }
     }
 
     private static void verifyGoogleConnectivity() {

@@ -1,0 +1,18 @@
+{
+  "name": "lookup_vocabulary_entries",
+  "description": "Looks up local translations for a completed list of vocabulary terms. Returns entries that exist and identifies terms that are missing.",
+  "parameters": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "terms": {
+        "type": "array",
+        "description": "The complete list of unique target-language vocabulary terms for this game.",
+        "items": { "type": "string" },
+        "minItems": 8,
+        "maxItems": 20
+      }
+    },
+    "required": ["terms"]
+  }
+}

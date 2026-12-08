@@ -9,10 +9,12 @@ contract and acceptance criteria are in [observations.md](observations.md).
 ## Creator request
 
 The creator provides source language, target language, an exercise title that
-sets context, a nonempty word list, a CEFR level, and a game type. The creator
+sets context, a word list, a CEFR level, and a game type. A complete word list
+must contain 8–20 words. An examples list must contain at least 3 words. The creator
 sets `expandExamples` to `false` when the words are the complete set, or to
 `true` when the words are examples and AI should add related words up to a
-desired total count.
+desired total count from 8 to 20; that total must be at least as large as the
+examples list.
 
 ## Flow and limits
 
@@ -28,12 +30,18 @@ desired total count.
   when all translations are available.
 - The run allows at most two model requests and one model-requested tool
   execution. A batch map insert is a storage operation, not a tool execution.
+- Translation records are persisted to local files by a scheduled flush every
+  six hours; inserting a translation updates memory and does not write the
+  file immediately.
 
 ## Work through the spec
 
 Review [observations.md](observations.md) and verify that its field rules,
 routing table, game schemas, acceptance criteria, storage rules, and tests all
-agree. Keep the remaining context-key question visible until resolved.
+agree. The title/context is stored with each translation but excluded from its
+key. Reuse matching context; if there is no match, reuse a lone value or treat
+multiple values as a miss and append a new value without replacing existing
+ones.
 
 ## Completion checklist
 
@@ -44,4 +52,7 @@ agree. Keep the remaining context-key question visible until resolved.
 - [ ] Generated translations are validated, persisted, and reused as
   specified.
 - [ ] Deterministic tests cover every route and failure behavior.
-- [ ] The local-map key decision accounts for context-sensitive meanings.
+- [ ] Translation records include the title/context as metadata, not in the
+  key.
+- [ ] A context mismatch reuses a lone value, but treats multiple values as a
+  miss and preserves them when adding a new one.
