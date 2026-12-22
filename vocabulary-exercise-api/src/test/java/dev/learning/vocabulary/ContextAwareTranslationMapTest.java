@@ -82,6 +82,24 @@ class ContextAwareTranslationMapTest {
     }
 
     @Test
+    void closeFlushesPendingEntriesAndClosesScheduler() throws Exception {
+        Path file = temporaryDirectory.resolve("shutdown.json");
+        var scheduler = new FakeScheduler();
+        var map = new ContextAwareTranslationMap(file, scheduler);
+        var record = translation("platform", "רציף", "Travel");
+        map.addWithoutReplacing(record);
+
+        assertFalse(Files.exists(file), "Inserts should remain in memory until a flush.");
+        map.close();
+
+        assertTrue(Files.exists(file), "Closing the map should persist pending entries.");
+        var reloaded = new ContextAwareTranslationMap(file, new FakeScheduler());
+        assertEquals(Optional.of(record), reloaded.find(record.key(), "Travel"));
+        assertTrue(scheduler.closed);
+        map.close(); // Closing again must not cause an extra flush or fail.
+    }
+
+    @Test
     void scheduledPersistenceFailureDoesNotEscapeAndKeepsTheInMemoryValue() throws Exception {
         Path blocker = temporaryDirectory.resolve("not-a-directory");
         Files.writeString(blocker, "file");

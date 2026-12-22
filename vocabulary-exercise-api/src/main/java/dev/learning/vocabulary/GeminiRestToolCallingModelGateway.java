@@ -43,7 +43,8 @@ public final class GeminiRestToolCallingModelGateway implements ToolCallingModel
             HttpResponse<String> response = client.send(
                     request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("Gemini returned HTTP " + response.statusCode());
+                throw new IllegalStateException("Gemini returned HTTP " + response.statusCode()
+                        + ": " + response.body());
             }
             return mapper.readTree(response.body());
         } catch (InterruptedException exception) {

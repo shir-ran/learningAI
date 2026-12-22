@@ -56,3 +56,12 @@ ones.
   key.
 - [ ] A context mismatch reuses a lone value, but treats multiple values as a
   miss and preserves them when adding a new one.
+
+## Run the live smoke test
+
+Follow [smoke-test.md](smoke-test.md) to run the application against Gemini and
+check the generated game and local translation persistence.
+
+On normal shutdown, pending translations are flushed immediately. The
+standalone app also registers a JVM shutdown hook for graceful shutdown; while
+it is running, the scheduled flush still runs every six hours.

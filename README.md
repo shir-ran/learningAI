@@ -32,11 +32,13 @@ live model calls so the learning process remains inexpensive.
 | [4C](vocabulary-exercise-api/learning/session-04c/README.md) | Execute a read-only vocabulary lookup | Executed validated lookups and built the three-turn payload that returns a tool result to Gemini. | Complete |
 | [5](vocabulary-exercise-api/learning/session-05/README.md) | Build one bounded tool loop | Orchestrated a validated lookup and final exercise with a two-request, one-tool limit. | Complete |
 | [6](vocabulary-exercise-api/learning/session-06/README.md) | Add production controls to an agent | Added explicit step and time limits, a run budget, console trace events, and a human approval boundary. | Complete |
-| [7](vocabulary-exercise-api/learning/session-07/README.md) | Plan a feature with PDLC and SDLC | Define the learner problem and success measure, then map a missing-entry improvement through the software lifecycle. | Current |
+| [7](vocabulary-exercise-api/learning/session-07/README.md) | Plan a feature with PDLC and SDLC | Define the creator problem and success measure, then map a missing-entry improvement through the software lifecycle. | Complete |
+| [8](vocabulary-exercise-api/learning/session-08/README.md) | Specify the vocabulary-game flow | Define and implement the game contract, translation storage, validation, and smoke test. | Complete |
+| [9](vocabulary-exercise-api/learning/session-09/README.md) | Work through AI-DLC | Review the feature through inception, construction, and operations. | Current |
 
 ## Current session
 
-Open [Session 7 — Plan a feature with PDLC and SDLC](vocabulary-exercise-api/learning/session-07/README.md).
+Open [Session 9 — Work through AI-DLC](vocabulary-exercise-api/learning/session-09/README.md).
 
 ## Upcoming path
 

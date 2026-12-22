@@ -25,6 +25,7 @@ public final class ContextAwareTranslationMap implements AutoCloseable {
     private final ObjectMapper mapper = new ObjectMapper();
     private final Path persistenceFile; // In the future would use AWS or GCP to persist the data in a more robust way.
     private final TimedPersistenceScheduler persistenceScheduler;
+    private boolean closed;
 
     public ContextAwareTranslationMap() {
         this.persistenceFile = null;
@@ -168,8 +169,18 @@ public final class ContextAwareTranslationMap implements AutoCloseable {
     }
 
     @Override
-    public void close() {
-        if (persistenceScheduler != null) {
+    public synchronized void close() {
+        if (closed) {
+            return;
+        }
+        closed = true;
+        if (persistenceScheduler == null) {
+            return;
+        }
+        try {
+            // Keep inserts cheap during the run, but do not lose them on a normal shutdown.
+            persistEntries();
+        } finally {
             persistenceScheduler.close();
         }
     }

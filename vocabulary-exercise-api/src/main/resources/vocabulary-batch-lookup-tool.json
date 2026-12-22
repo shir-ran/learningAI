@@ -3,7 +3,6 @@
   "description": "Looks up local translations for a completed list of vocabulary terms. Returns entries that exist and identifies terms that are missing.",
   "parameters": {
     "type": "object",
-    "additionalProperties": false,
     "properties": {
       "terms": {
         "type": "array",

@@ -42,6 +42,8 @@ public final class VocabularyLabApplication {
         AgentRunPolicy policy = new AgentRunPolicy(2, 1, Duration.ofSeconds(30), 4_000);
         ContextAwareTranslationMap vocabulary = new ContextAwareTranslationMap(
                 Path.of("data", "vocabulary-translations.json"));
+        Thread shutdownHook = new Thread(vocabulary::close, "vocabulary-map-shutdown-flush");
+        Runtime.getRuntime().addShutdownHook(shutdownHook);
         VocabularyGameCreator creator = new VocabularyGameCreator(
                 gateway, vocabulary, policy, System::nanoTime);
 
@@ -49,22 +51,32 @@ public final class VocabularyLabApplication {
                 request.gameType().jsonName(), request.exerciseTitle());
         long startedAt = System.nanoTime();
 
-        JsonNode game;
         try {
-            game = creator.create(request);
+            JsonNode game = creator.create(request);
+            long elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
+            System.out.printf("Gemini responded in %d ms.%n%n", elapsedMillis);
+            System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(game));
         } catch (VocabularyGameCreationException exception) {
             long elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
             System.err.printf("Game creation failed after %d ms: %s%n",
                     elapsedMillis, exception.getMessage());
-            return;
-        }
-
-        long elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
-        System.out.printf("Gemini responded in %d ms.%n%n", elapsedMillis);
-        try {
-            System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(game));
+            System.err.println("[GAME_CREATION_DIAGNOSTIC] Full exception details follow:");
+            exception.printStackTrace(System.err);
         } catch (Exception exception) {
             throw new IllegalStateException("Could not print the created game JSON.", exception);
+        } finally {
+            try {
+                vocabulary.close();
+            } catch (IllegalStateException shutdownAlreadyStarted) {
+                System.err.println("[PERSISTENCE_FAILED] Shutdown flush failed: "
+                        + shutdownAlreadyStarted.getMessage());
+                shutdownAlreadyStarted.printStackTrace(System.err);
+            }
+            try {
+                Runtime.getRuntime().removeShutdownHook(shutdownHook);
+            } catch (IllegalStateException shutdownAlreadyStarted) {
+                // JVM shutdown already runs the idempotent hook.
+            }
         }
     }
 
@@ -84,6 +96,7 @@ public final class VocabularyLabApplication {
                     + exception.getClass().getSimpleName()
                     + ": "
                     + exception.getMessage());
+            exception.printStackTrace(System.err);
         }
     }
 }

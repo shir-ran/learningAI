@@ -55,10 +55,13 @@ public final class VocabularyGamePromptBuilder {
                 - Return valid JSON only, with no markdown or surrounding commentary.
                 - Use the requested game_type exactly: %s.
                 - Use subject "%s".
+                - The top-level JSON object must contain exactly these keys: "game_type", "subject", and "items".
+                - "items" is always the array of game items. Never use the game type name (such as "vocabulary_quiz") as an array key.
                 - Include one item per final vocabulary word.
                 - For matching_cards, each item has word (target language) and translation (source language).
                 - For word_scramble, each item has correct_answer (target language) and clue (source language).
-                - For vocabulary_quiz, each item has question (target language), correct_answer (source language), and exactly three distinct wrong_answers (source language).
+                - For vocabulary_quiz, each item's question is exactly the target-language vocabulary word itself, not a sentence or clue. Each item also has correct_answer (source-language translation) and exactly three distinct wrong_answers (source language).
+                - Required vocabulary_quiz shape: {"game_type":"vocabulary_quiz","subject":"...","items":[{"question":"target-language word","correct_answer":"source-language translation","wrong_answers":["option 1","option 2","option 3"]}]}
                 - Every supplied example or complete-list word must appear exactly once.
                 - Keep target-language words unique and appropriate to the requested context and level.
                 """.formatted(request.sourceLanguage(), request.targetLanguage(),
