@@ -68,7 +68,7 @@ class ContextAwareTranslationMapTest {
     }
 
     @Test
-    void batchInsertDoesNotPersistUntilScheduledFlush() throws Exception {
+    void batchInsertDoesNotPersistUntilScheduledFlush() {
         Path file = temporaryDirectory.resolve("batch.json");
         var scheduler = new FakeScheduler();
         var map = new ContextAwareTranslationMap(file, scheduler);
@@ -82,7 +82,7 @@ class ContextAwareTranslationMapTest {
     }
 
     @Test
-    void closeFlushesPendingEntriesAndClosesScheduler() throws Exception {
+    void closeFlushesPendingEntriesAndClosesScheduler() {
         Path file = temporaryDirectory.resolve("shutdown.json");
         var scheduler = new FakeScheduler();
         var map = new ContextAwareTranslationMap(file, scheduler);
@@ -112,6 +112,27 @@ class ContextAwareTranslationMapTest {
         assertDoesNotThrow(scheduler::runScheduledTask);
         assertEquals(Optional.of(record), map.find(record.key(), "Travel"));
         assertFalse(Files.exists(file));
+    }
+
+    @Test
+    void batchLookupSeparatesHitsAndMissesCorrectly() {
+        var map = new ContextAwareTranslationMap();
+        var street = translation("street", "רחוב", "Travel");
+        var metro  = translation("metro",  "מטרו", "Travel");
+        map.addWithoutReplacing(street);
+        map.addWithoutReplacing(metro);
+
+        ExerciseRequest request = new ExerciseRequest(
+                "Hebrew", "English", "Travel",
+                List.of("street", "taxi", "metro", "bus"),
+                false, null, "B1", GameType.MATCHING_CARDS);
+
+        VocabularyBatchLookupResult result = map.lookupBatch(request,
+                List.of("street", "taxi", "metro", "bus"));
+
+        assertEquals(List.of("street", "metro"),
+                result.entries().stream().map(TranslationRecord::targetWord).toList());
+        assertEquals(List.of("taxi", "bus"), result.missingTerms());
     }
 
     private static TranslationRecord translation(String word, String translation, String title) {

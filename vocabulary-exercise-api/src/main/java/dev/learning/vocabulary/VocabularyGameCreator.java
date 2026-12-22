@@ -16,7 +16,7 @@ import java.util.function.LongSupplier;
 /** Coordinates the bounded game-generation flow described by the feature spec. */
 public final class VocabularyGameCreator {
     private final ToolCallingModelGateway gateway;
-    private final ContextAwareTranslationMap translations;
+    private final TranslationStore translations;
     private final AgentRunPolicy policy;
     private final LongSupplier timeSource;
     private final ObjectMapper mapper;
@@ -26,7 +26,7 @@ public final class VocabularyGameCreator {
 
     public VocabularyGameCreator(
             ToolCallingModelGateway gateway,
-            ContextAwareTranslationMap translations,
+            TranslationStore translations,
             AgentRunPolicy policy,
             LongSupplier timeSource) {
         this.gateway = gateway;
@@ -170,7 +170,13 @@ public final class VocabularyGameCreator {
         if (generated.size() != missing.size()) {
             throw new IllegalStateException("The model did not return a translation for every missing term.");
         }
-        translations.addBatchWithoutReplacing(generated);
+        try {
+            translations.addBatchWithoutReplacing(generated);
+        } catch (RuntimeException exception) {
+            trace("TRANSLATIONS_NOT_SAVED",
+                    "Valid translations could not be persisted: "
+                            + exception.getClass().getSimpleName());
+        }
     }
 
     private static List<TranslationRecord> orderEntries(

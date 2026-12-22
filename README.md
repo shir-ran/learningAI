@@ -34,18 +34,17 @@ live model calls so the learning process remains inexpensive.
 | [6](vocabulary-exercise-api/learning/session-06/README.md) | Add production controls to an agent | Added explicit step and time limits, a run budget, console trace events, and a human approval boundary. | Complete |
 | [7](vocabulary-exercise-api/learning/session-07/README.md) | Plan a feature with PDLC and SDLC | Define the creator problem and success measure, then map a missing-entry improvement through the software lifecycle. | Complete |
 | [8](vocabulary-exercise-api/learning/session-08/README.md) | Specify the vocabulary-game flow | Define and implement the game contract, translation storage, validation, and smoke test. | Complete |
-| [9](vocabulary-exercise-api/learning/session-09/README.md) | Work through AI-DLC | Review the feature through inception, construction, and operations. | Current |
+| [9](vocabulary-exercise-api/learning/session-09/README.md) | Work through AI-DLC | Review the feature through inception, construction, and operations. | Complete |
 
-## Current session
+## Latest completed session
 
 Open [Session 9 — Work through AI-DLC](vocabulary-exercise-api/learning/session-09/README.md).
 
 ## Upcoming path
 
-1. Apply spec-driven development and AI-DLC to the missing-entry feature.
-2. Compare Kiro and Claude Code on the same spec. Practice steering, skills,
+1. Compare Kiro and Claude Code on the same spec. Practice steering, skills,
    and hooks.
-3. Explore MCP. Optionally compare multi-agent designs and retrieval-augmented
+2. Explore MCP. Optionally compare multi-agent designs and retrieval-augmented
    generation.
 
 ## Planned sessions on AI-assisted software delivery

@@ -79,7 +79,7 @@ class VocabularyGameCreatorTest {
         assertEquals("word_scramble", game.path("game_type").asText());
         assertEquals(8, game.path("items").size());
         assertEquals(1, gateway.requests.size());
-        assertEquals(1, gateway.requests.get(0).path("tools").path(0)
+        assertEquals(1, gateway.requests.getFirst().path("tools").path(0)
                 .path("functionDeclarations").size());
     }
 
@@ -160,11 +160,64 @@ class VocabularyGameCreatorTest {
         assertEquals("The game could not be created. Please try again later.", failure.getMessage());
     }
 
+    @Test
+    void saveFailureAfterValidGameStillReturnsTheGame() {
+        var request = request(GameType.MATCHING_CARDS, COMPLETE_WORDS, false, null);
+        // Provide 7 of 8 words so one translation is missing and the save path is exercised.
+        ContextAwareTranslationMap backing = mapWith(COMPLETE_WORDS.subList(0, 7));
+        TranslationStore failingStore = new TranslationStore() {
+            @Override
+            public VocabularyBatchLookupResult lookupBatch(ExerciseRequest req, List<String> terms) {
+                return backing.lookupBatch(req, terms);
+            }
+            @Override
+            public void addBatchWithoutReplacing(List<TranslationRecord> recs) {
+                throw new RuntimeException("simulated storage failure");
+            }
+        };
+        var gameJson = new VocabularyGameJsonFactory(MAPPER)
+                .create(request, records(COMPLETE_WORDS, TITLE));
+        var gateway = new FakeGateway(textReply(gameJson));
+
+        JsonNode result = creator(gateway, failingStore, POLICY).create(request);
+
+        assertEquals("matching_cards", result.path("game_type").asText());
+        assertEquals(8, result.path("items").size());
+        assertEquals(1, gateway.requests.size());
+    }
+
+    @Test
+    void exampleModeWithMissingTranslationsReusesSavedTranslationOnNextRequest() {
+        List<String> completedWords = words(8);
+        var request = request(GameType.MATCHING_CARDS, words(3), true, 8);
+        var map = mapWith(completedWords.subList(0, 7));
+        var allRecords = records(completedWords, TITLE);
+        var gameJson = new VocabularyGameJsonFactory(MAPPER).create(request, allRecords);
+
+        // First call: AI expands examples, one translation is missing and gets saved.
+        var gateway = new FakeGateway(batchToolReply(completedWords), textReply(gameJson));
+        creator(gateway, map, POLICY).create(request);
+        assertEquals(2, gateway.requests.size());
+
+        // Second call: all translations are now local; non-quiz type means zero model requests.
+        var gateway2 = new FakeGateway(batchToolReply(completedWords));
+        creator(gateway2, map, POLICY).create(request);
+        assertEquals(1, gateway2.requests.size(),
+                "Second request must reuse the saved translation; no second model call.");
+    }
+
     private static VocabularyGameCreator creator(
             ToolCallingModelGateway gateway,
             ContextAwareTranslationMap map,
             AgentRunPolicy policy) {
         return new VocabularyGameCreator(gateway, map, policy, () -> 0L);
+    }
+
+    private static VocabularyGameCreator creator(
+            ToolCallingModelGateway gateway,
+            TranslationStore store,
+            AgentRunPolicy policy) {
+        return new VocabularyGameCreator(gateway, store, policy, () -> 0L);
     }
 
     private static ExerciseRequest request(

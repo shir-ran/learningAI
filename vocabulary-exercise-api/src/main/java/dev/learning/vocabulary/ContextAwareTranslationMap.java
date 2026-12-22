@@ -19,7 +19,7 @@ import java.util.Optional;
  * In-memory translation storage. A key may retain multiple context-tagged
  * translations; adding a new context never replaces existing values.
  */
-public final class ContextAwareTranslationMap implements AutoCloseable {
+public final class ContextAwareTranslationMap implements AutoCloseable, TranslationStore {
     private static final java.time.Duration PERSISTENCE_INTERVAL = java.time.Duration.ofHours(6);
     private final Map<TranslationKey, List<TranslationRecord>> entries = new HashMap<>(); // In the future would use hazelcast to make the same source available for multiple replicates.
     private final ObjectMapper mapper = new ObjectMapper();
@@ -61,7 +61,7 @@ public final class ContextAwareTranslationMap implements AutoCloseable {
                 return Optional.of(value);
             }
         }
-        return values.size() == 1 ? Optional.of(values.get(0)) : Optional.empty();
+        return values.size() == 1 ? Optional.of(values.getFirst()) : Optional.empty();
     }
 
     /**

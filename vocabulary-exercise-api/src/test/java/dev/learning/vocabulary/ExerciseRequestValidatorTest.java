@@ -42,6 +42,49 @@ class ExerciseRequestValidatorTest {
                 .anyMatch(error -> error.contains("unique")));
     }
 
+    @Test
+    void rejectsDesiredTotalWhenExpandExamplesIsFalse() {
+        var request = new ExerciseRequest("Hebrew", "English", "Travel", words(8),
+                false, 10, "B1", GameType.MATCHING_CARDS);
+
+        assertTrue(ExerciseRequestValidator.validate(request).stream()
+                .anyMatch(error -> error.contains("desiredTotalWordCount must be omitted")));
+    }
+
+    @Test
+    void rejectsNullAndBlankRequiredFields() {
+        var missingSource = new ExerciseRequest(null, "English", "Travel", words(8),
+                false, null, "B1", GameType.MATCHING_CARDS);
+        var blankTitle = new ExerciseRequest("Hebrew", "English", "  ", words(8),
+                false, null, "B1", GameType.MATCHING_CARDS);
+        var missingGameType = new ExerciseRequest("Hebrew", "English", "Travel", words(8),
+                false, null, "B1", null);
+
+        assertFalse(ExerciseRequestValidator.validate(missingSource).isEmpty());
+        assertFalse(ExerciseRequestValidator.validate(blankTitle).isEmpty());
+        assertFalse(ExerciseRequestValidator.validate(missingGameType).isEmpty());
+    }
+
+    @Test
+    void rejectsNullWordList() {
+        var request = new ExerciseRequest("Hebrew", "English", "Travel", null,
+                false, null, "B1", GameType.MATCHING_CARDS);
+
+        assertTrue(ExerciseRequestValidator.validate(request).stream()
+                .anyMatch(error -> error.contains("word list is required")));
+    }
+
+    @Test
+    void rejectsBlankWordInList() {
+        var withBlank = new java.util.ArrayList<>(words(7));
+        withBlank.add("   ");
+        var request = new ExerciseRequest("Hebrew", "English", "Travel", withBlank,
+                false, null, "B1", GameType.MATCHING_CARDS);
+
+        assertTrue(ExerciseRequestValidator.validate(request).stream()
+                .anyMatch(error -> error.contains("blank")));
+    }
+
     private static ExerciseRequest completeRequest(List<String> words) {
         return new ExerciseRequest("Hebrew", "English", "Travel", words,
                 false, null, "B1", GameType.MATCHING_CARDS);

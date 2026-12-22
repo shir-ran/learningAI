@@ -27,57 +27,61 @@ public final class VocabularyGameJsonValidator {
             errors.add("subject does not match the requested exercise title.");
         }
         JsonNode items = game.path("items");
-        if (!items.isArray()) {
-            errors.add("items must be an array.");
-            return List.copyOf(errors);
-        }
-        if (items.size() != expectedWords.size()) {
-            errors.add("items must contain exactly one item per word in the final list.");
+        if (items == null || items.isMissingNode()) {
+            errors.add("missing items array.");
+        } else {
+            if (!items.isArray()) {
+                errors.add("items must be an array.");
+            } else {
+                if (items.size() != expectedWords.size()) {
+                    errors.add("items must contain exactly one item per word in the final list.");
+                }
+                Set<String> expected = normalizedSet(expectedWords);
+                Set<String> found = new HashSet<>();
+                for (JsonNode item : items) {
+                    if (!item.isObject()) {
+                        errors.add("Each item must be a JSON object.");
+                        continue;
+                    }
+                    String targetWord;
+                    String translation;
+                    switch (request.gameType()) {
+                        case MATCHING_CARDS -> {
+                            targetWord = item.path("word").asText(null);
+                            translation = item.path("translation").asText(null);
+                        }
+                        case WORD_SCRAMBLE -> {
+                            targetWord = item.path("correct_answer").asText(null);
+                            translation = item.path("clue").asText(null);
+                        }
+                        case VOCABULARY_QUIZ -> {
+                            targetWord = item.path("question").asText(null);
+                            translation = item.path("correct_answer").asText(null);
+                            validateWrongAnswers(item.path("wrong_answers"), translation, errors);
+                        }
+                        default -> throw new IllegalStateException("Unsupported game type: " + request.gameType());
+                    }
+                    if (targetWord == null || targetWord.isBlank()) {
+                        errors.add("Every item must contain its target-language word.");
+                    } else {
+                        String normalizedWord = normalize(targetWord);
+                        if (!expected.contains(normalizedWord)) {
+                            errors.add("The game contains a word that is not in the final word list: " + targetWord);
+                        }
+                        if (!found.add(normalizedWord)) {
+                            errors.add("Each final-list word must appear in exactly one game item: " + targetWord);
+                        }
+                    }
+                    if (translation == null || translation.isBlank()) {
+                        errors.add("Every item must contain a source-language translation.");
+                    }
+                }
+                if (!found.containsAll(expected)) {
+                    errors.add("The game is missing one or more words from the final list.");
+                }
+            }
         }
 
-        Set<String> expected = normalizedSet(expectedWords);
-        Set<String> found = new HashSet<>();
-        for (JsonNode item : items) {
-            if (!item.isObject()) {
-                errors.add("Each item must be a JSON object.");
-                continue;
-            }
-            String targetWord;
-            String translation;
-            switch (request.gameType()) {
-                case MATCHING_CARDS -> {
-                    targetWord = item.path("word").asText(null);
-                    translation = item.path("translation").asText(null);
-                }
-                case WORD_SCRAMBLE -> {
-                    targetWord = item.path("correct_answer").asText(null);
-                    translation = item.path("clue").asText(null);
-                }
-                case VOCABULARY_QUIZ -> {
-                    targetWord = item.path("question").asText(null);
-                    translation = item.path("correct_answer").asText(null);
-                    validateWrongAnswers(item.path("wrong_answers"), translation, errors);
-                }
-                default -> throw new IllegalStateException("Unsupported game type: " + request.gameType());
-            }
-            if (targetWord == null || targetWord.isBlank()) {
-                errors.add("Every item must contain its target-language word.");
-            } else {
-                String normalizedWord = normalize(targetWord);
-                if (!expected.contains(normalizedWord)) {
-                    errors.add("The game contains a word that is not in the final word list: " + targetWord);
-                }
-                if (!found.add(normalizedWord)) {
-                    errors.add("Each final-list word must appear in exactly one game item: " + targetWord);
-                }
-            }
-            if (translation == null || translation.isBlank()) {
-                errors.add("Every item must contain a source-language translation.");
-            }
-        }
-        if (!found.containsAll(expected)) {
-            errors.add("The game is missing one or more words from the final list.");
-        }
         return List.copyOf(errors);
     }
 
